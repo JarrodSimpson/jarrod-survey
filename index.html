@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rate Your Experience — JarrodCare™</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px 60px;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #1a56db;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.3px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, #1a56db, #6875f5);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 17px;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(26,86,219,0.3);
+    }
+    .brand-tagline {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 4px;
+      letter-spacing: 0.2px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
+      width: 100%;
+      max-width: 480px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: #e5e7eb;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1a56db, #6875f5);
+      transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px 0;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .progress-meta strong {
+      color: #374151;
+      font-weight: 600;
+    }
+
+    .card-body { padding: 24px 28px 28px; }
+
+    .step { display: none; }
+    .step.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    h1 {
+      font-size: 21px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 10px;
+    }
+
+    /* ── Stars ── */
+    .star-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .star {
+      font-size: 38px;
+      cursor: pointer;
+      color: #e5e7eb;
+      transition: color 0.12s, transform 0.1s;
+      user-select: none;
+      line-height: 1;
+    }
+    .star:hover { transform: scale(1.12); }
+    .star.lit { color: #f59e0b; }
+    .star-caption {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 24px;
+      min-height: 20px;
+    }
+
+    /* ── Radio ── */
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .radio-option:hover { border-color: #93c5fd; background: #f8faff; }
+    .radio-option.selected { border-color: #1a56db; background: #eff6ff; }
+    .radio-option input { display: none; }
+    .radio-dot {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 2px solid #d1d5db;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.12s;
+    }
+    .radio-option.selected .radio-dot { border-color: #1a56db; background: #1a56db; }
+    .radio-option.selected .radio-dot::after {
+      content: ''; width: 6px; height: 6px;
+      border-radius: 50%; background: white;
+    }
+    .radio-text { font-size: 14px; color: #374151; font-weight: 500; }
+
+    /* ── NPS ── */
+    .nps-grid {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .nps-btn {
+      flex: 1;
+      padding: 9px 2px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+      transition: all 0.12s;
+      font-family: inherit;
+    }
+    .nps-btn:hover { border-color: #1a56db; color: #1a56db; background: #f0f4ff; }
+    .nps-btn.selected { border-color: #1a56db; background: #1a56db; color: white; }
+    .nps-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #9ca3af;
+      margin-bottom: 24px;
+    }
+
+    /* ── Textarea ── */
+    textarea {
+      width: 100%;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #374151;
+      resize: none;
+      outline: none;
+      transition: border-color 0.12s;
+      margin-bottom: 4px;
+    }
+    textarea:focus { border-color: #1a56db; }
+    .char-count { font-size: 12px; color: #9ca3af; text-align: right; margin-bottom: 24px; }
+
+    /* ── Tip: provider card ── */
+    .provider-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: #f9fafb;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      margin-bottom: 20px;
+    }
+    .avatar {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a56db, #6875f5);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 800; font-size: 20px;
+      flex-shrink: 0;
+      cursor: default;
+      transition: transform 0.15s;
+    }
+    .avatar:active { transform: scale(0.92); }
+    .provider-info { flex: 1; }
+    .provider-name { font-weight: 700; color: #111827; font-size: 15px; }
+    .provider-role { font-size: 12px; color: #6b7280; margin-top: 1px; }
+    .top-rated-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #059669;
+      background: #d1fae5;
+      padding: 3px 9px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    /* ── Breakdown ── */
+    .breakdown {
+      border: 1.5px solid #e5e7eb;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .brow {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 15px;
+      font-size: 14px;
+    }
+    .brow:not(:last-child) { border-bottom: 1px solid #f3f4f6; }
+    .brow.total { background: #f9fafb; font-weight: 700; font-size: 15px; }
+    .blabel { color: #6b7280; }
+    .bvalue { color: #111827; font-weight: 500; }
+    .brow.total .bvalue { color: #111827; }
+
+    /* ── Tip buttons ── */
+    .tip-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .tip-btn {
+      padding: 10px 4px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      background: white;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.12s;
+      position: relative;
+    }
+    .tip-btn:hover { border-color: #93c5fd; background: #f8faff; }
+    .tip-btn.active { border-color: #1a56db; background: #eff6ff; }
+    .tip-btn.suggested::after {
+      content: 'Suggested';
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      font-weight: 700;
+      color: white;
+      background: #1a56db;
+      padding: 2px 7px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .tip-pct { font-size: 15px; font-weight: 700; color: #111827; display: block; }
+    .tip-amt { font-size: 11px; color: #6b7280; display: block; }
+
+    .tip-alt-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+    .btn-custom, .btn-notip {
+      padding: 10px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      background: white;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      transition: all 0.12s;
+      color: #374151;
+    }
+    .btn-custom:hover { border-color: #93c5fd; background: #f8faff; }
+    .btn-notip { color: #9ca3af; font-size: 12px; font-weight: 400; }
+    .btn-notip:hover { border-color: #fca5a5; color: #6b7280; }
+
+    .custom-tip-wrap {
+      display: none;
+      margin: 8px 0;
+      position: relative;
+    }
+    .custom-tip-wrap.visible { display: flex; align-items: center; gap: 8px; }
+    .dollar-sign { font-size: 17px; color: #374151; font-weight: 600; }
+    .custom-tip-wrap input {
+      flex: 1;
+      border: 1.5px solid #1a56db;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      color: #111827;
+    }
+
+    .no-tip-nudge {
+      display: none;
+      background: #fff7ed;
+      border: 1.5px solid #fed7aa;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 8px 0;
+      font-size: 13px;
+      color: #92400e;
+      line-height: 1.5;
+    }
+    .no-tip-nudge.visible { display: block; }
+
+    .tip-footnote {
+      font-size: 11px;
+      color: #9ca3af;
+      text-align: center;
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+
+    /* ── Primary button ── */
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #1a56db, #3b5fc0);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+      margin-top: 20px;
+      box-shadow: 0 2px 8px rgba(26,86,219,0.25);
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #1e429f, #1a56db); box-shadow: 0 4px 14px rgba(26,86,219,0.35); }
+    .btn-primary:active { transform: scale(0.99); }
+
+    .btn-back {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 10px;
+      width: 100%;
+      margin-top: 6px;
+    }
+    .btn-back:hover { color: #374151; }
+
+    /* ── Thank you ── */
+    .thankyou { text-align: center; padding: 8px 0; }
+    .ty-icon { font-size: 60px; margin-bottom: 14px; display: block; }
+    .receipt-box {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: left;
+      margin: 20px 0;
+    }
+    .r-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .r-row.total {
+      color: #111827;
+      font-weight: 700;
+      font-size: 14px;
+      border-top: 1px dashed #d1d5db;
+      margin-top: 6px;
+      padding-top: 10px;
+    }
+    .disclaimer {
+      font-size: 11px;
+      color: #9ca3af;
+      line-height: 1.7;
+      margin-top: 4px;
+    }
+
+    /* ── Footer ── */
+    .site-footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 12px;
+      color: #9ca3af;
+      line-height: 1.8;
+    }
+    .site-footer a { color: #6b7280; text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
+
+    /* ── Divider ── */
+    .divider { border: none; border-top: 1px solid #f3f4f6; margin: 20px 0; }
+
+    /* ── Validation errors ── */
+    .field-error {
+      display: none;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-top: -16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #991b1b;
+      line-height: 1.5;
+    }
+    .field-error.visible { display: flex; align-items: flex-start; gap: 8px; }
+    .field-error-icon { flex-shrink: 0; font-size: 14px; margin-top: 1px; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      15%       { transform: translateX(-6px); }
+      30%       { transform: translateX(6px); }
+      45%       { transform: translateX(-5px); }
+      60%       { transform: translateX(5px); }
+      75%       { transform: translateX(-3px); }
+      90%       { transform: translateX(3px); }
+    }
+    .shake { animation: shake 0.45s ease; }
+  </style>
+</head>
+<body>
+
+  <div class="brand">
+    <div class="brand-logo">
+      <div class="brand-icon">J</div>
+      JarrodCare™
+    </div>
+    <div class="brand-tagline">Enterprise-Grade Human Experience Platform</div>
+  </div>
+
+  <div class="card">
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width: 20%"></div>
+    </div>
+    <div class="progress-meta">
+      <span id="progressLabel">Step 1 of 3</span>
+      <span id="progressPct" style="font-weight:600; color:#1a56db;">20%</span>
+    </div>
+
+    <div class="card-body">
+
+      <!-- ─────────────── STEP 1: Rating ─────────────── -->
+      <div class="step active" id="step1">
+        <h1>How was your experience today?</h1>
+        <p class="subtitle">Your feedback helps Jarrod maintain his impeccable standards of excellence.</p>
+
+        <div class="section-label">Overall rating</div>
+        <div class="star-row" id="starRow">
+          <span class="star" data-v="1">★</span>
+          <span class="star" data-v="2">★</span>
+          <span class="star" data-v="3">★</span>
+          <span class="star" data-v="4">★</span>
+          <span class="star" data-v="5">★</span>
+        </div>
+        <div class="star-caption" id="starCaption">Tap to rate</div>
+        <div class="field-error" id="starError"><span class="field-error-icon">⚠️</span><span id="starErrorMsg"></span></div>
+
+        <div class="section-label">How would you describe today's interaction?</div>
+        <div class="radio-group" id="interactionGroup">
+          <label class="radio-option">
+            <input type="radio" name="interaction" value="exceptional">
+            <div class="radio-dot"></div>
+            <span class="radio-text">Exceptional — exceeded every expectation</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="interaction" value="great">
+            <div class="radio-dot"></div>
+            <span class="radio-text">Great — things went remarkably smoothly</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="interaction" value="good">
+            <div class="radio-dot"></div>
+            <span class="radio-text">Good — met expectations</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="interaction" value="poor">
+            <div class="radio-dot"></div>
+            <span class="radio-text">Could be improved (wrong answer)</span>
+          </label>
+        </div>
+
+        <div class="field-error" id="radioError"><span class="field-error-icon">⚠️</span><span id="radioErrorMsg"></span></div>
+
+        <button class="btn-primary" onclick="tryStep1()">Continue →</button>
+      </div>
+
+      <!-- ─────────────── STEP 2: Feedback ─────────────── -->
+      <div class="step" id="step2">
+        <h1>A couple more questions</h1>
+        <p class="subtitle">Almost there. These results go directly to Jarrod's personal dashboard.</p>
+
+        <div class="section-label">How likely are you to recommend Jarrod to a colleague?</div>
+        <div class="nps-grid" id="npsGrid">
+          <button class="nps-btn" onclick="pickNPS(this)">1</button>
+          <button class="nps-btn" onclick="pickNPS(this)">2</button>
+          <button class="nps-btn" onclick="pickNPS(this)">3</button>
+          <button class="nps-btn" onclick="pickNPS(this)">4</button>
+          <button class="nps-btn" onclick="pickNPS(this)">5</button>
+          <button class="nps-btn" onclick="pickNPS(this)">6</button>
+          <button class="nps-btn" onclick="pickNPS(this)">7</button>
+          <button class="nps-btn" onclick="pickNPS(this)">8</button>
+          <button class="nps-btn" onclick="pickNPS(this)">9</button>
+          <button class="nps-btn" onclick="pickNPS(this)">10</button>
+        </div>
+        <div class="nps-labels">
+          <span>Not likely</span>
+          <span>Absolutely yes</span>
+        </div>
+        <div class="field-error" id="npsError"><span class="field-error-icon">⚠️</span><span id="npsErrorMsg"></span></div>
+
+        <div class="section-label">Any additional comments?</div>
+        <textarea id="comments" rows="3" maxlength="500"
+          placeholder="Share anything else about your experience today…"
+          oninput="document.getElementById('cc').textContent=this.value.length"></textarea>
+        <div class="char-count"><span id="cc">0</span> / 500</div>
+
+        <button class="btn-primary" onclick="tryStep2()">Continue →</button>
+        <button class="btn-back" onclick="go(1)">← Back</button>
+      </div>
+
+      <!-- ─────────────── STEP 3: Tip ─────────────── -->
+      <div class="step" id="step3">
+        <h1>One last thing</h1>
+        <p class="subtitle">Would you like to add a gratuity for today's service?</p>
+
+        <div class="provider-card">
+          <div class="avatar" id="avatarEl" onclick="avatarClick()" title="Click me!">J</div>
+          <div class="provider-info">
+            <div class="provider-name">Jarrod</div>
+            <div class="provider-role">Senior Experience Architect · On-site since 2019</div>
+          </div>
+          <div class="top-rated-badge">⭐ Top Rated</div>
+        </div>
+
+        <div class="breakdown">
+          <div class="brow">
+            <span class="blabel">Service rendered</span>
+            <span class="bvalue">$850.00</span>
+          </div>
+          <div class="brow">
+            <span class="blabel">Platform fee (15%)</span>
+            <span class="bvalue">$127.50</span>
+          </div>
+          <div class="brow">
+            <span class="blabel">Complexity surcharge</span>
+            <span class="bvalue">$42.50</span>
+          </div>
+          <div class="brow total">
+            <span>Subtotal</span>
+            <span class="bvalue">$1,020.00</span>
+          </div>
+        </div>
+
+        <div class="section-label" style="margin-bottom:16px;">Add a tip for Jarrod</div>
+
+        <div class="tip-grid">
+          <button class="tip-btn" onclick="pickTip(this, 18, 183.60)">
+            <span class="tip-pct">18%</span>
+            <span class="tip-amt">$183.60</span>
+          </button>
+          <button class="tip-btn" onclick="pickTip(this, 22, 224.40)">
+            <span class="tip-pct">22%</span>
+            <span class="tip-amt">$224.40</span>
+          </button>
+          <button class="tip-btn suggested active" id="defaultTip" onclick="pickTip(this, 30, 306.00)">
+            <span class="tip-pct">30%</span>
+            <span class="tip-amt">$306.00</span>
+          </button>
+          <button class="tip-btn" onclick="pickTip(this, 40, 408.00)">
+            <span class="tip-pct">40%</span>
+            <span class="tip-amt">$408.00</span>
+          </button>
+        </div>
+
+        <div class="tip-alt-row">
+          <button class="btn-custom" onclick="toggleCustom()">✏️ Custom amount</button>
+          <button class="btn-notip" onclick="toggleNoTip()">No tip</button>
+        </div>
+
+        <div class="custom-tip-wrap" id="customWrap">
+          <span class="dollar-sign">$</span>
+          <input type="number" id="customAmt" placeholder="0.00" min="0" step="0.01" oninput="handleCustom()">
+        </div>
+
+        <div class="no-tip-nudge" id="noTipNudge">
+          💔 <strong>Are you sure?</strong> Jarrod has an excellent memory and a surprisingly detailed spreadsheet of who tipped and who didn't. No pressure though.
+        </div>
+
+        <div class="tip-footnote">
+          Tips are processed securely and deposited directly to Jarrod's account.<br>
+          <em>Tip is non-refundable. JarrodCare™ is not responsible for any emotional outcomes. Results may vary.</em>
+        </div>
+
+        <button class="btn-primary" onclick="submit()">Submit &amp; Add Tip →</button>
+        <button class="btn-back" onclick="go(2)">← Back</button>
+      </div>
+
+      <!-- ─────────────── STEP 4: Thank You ─────────────── -->
+      <div class="step" id="step4">
+        <div class="thankyou">
+          <span class="ty-icon">🎉</span>
+          <h1>Thank you!</h1>
+          <p class="subtitle">Your feedback has been received and your tip is being processed by our secure payment infrastructure.</p>
+
+          <div class="receipt-box">
+            <div class="r-row"><span>Service</span><span>$850.00</span></div>
+            <div class="r-row"><span>Platform fee</span><span>$127.50</span></div>
+            <div class="r-row"><span>Complexity surcharge</span><span>$42.50</span></div>
+            <div class="r-row"><span>Tip (<span id="rcptPct">—</span>)</span><span id="rcptTip">—</span></div>
+            <div class="r-row total"><span>Total charged</span><span id="rcptTotal">—</span></div>
+          </div>
+
+          <p class="disclaimer">
+            * No actual money was charged. No actual tip was sent to Jarrod (though he would genuinely appreciate it). This survey was for entertainment purposes only and no financial transaction of any kind has occurred.<br><br>
+            That said, Jarrod <em>does</em> appreciate the kind words. 🙏
+          </p>
+        </div>
+      </div>
+
+    </div><!-- /card-body -->
+  </div><!-- /card -->
+
+  <div class="site-footer">
+    <div>Powered by <strong>JarrodCare™ Feedback Platform</strong> &nbsp;·&nbsp; <a href="#">Privacy Policy</a> &nbsp;·&nbsp; <a href="#">Terms of Service</a> &nbsp;·&nbsp; <a href="#">Accessibility</a></div>
+    <div>© 2026 JarrodCare™ Inc. All rights reserved. Patent pending. Jarrod is not a licensed therapist.</div>
+  </div>
+
+  <script>
+    // ── State ──────────────────────────────────────────
+    let rating = 0;
+    let tipPct = 30;
+    let tipAmt = 306.00;
+    let noTip = false;
+    let avatarClickCount = 0;
+    const avatarQuips = ['😊','😄','🤩','🥹','💅','👑','🫡','🤑','🎸','🌟'];
+
+    const stepProgress = { 1: { w:'20%', pct:'20%', label:'Step 1 of 3' },
+                            2: { w:'55%', pct:'55%', label:'Step 2 of 3' },
+                            3: { w:'82%', pct:'82%', label:'Step 3 of 3' },
+                            4: { w:'100%', pct:'100%', label:'Complete!' } };
+
+    const starCaptions = ['','Not great — we hear you','Below average','Good','Great experience!','Outstanding! ⭐'];
+
+    // ── Navigation ──────────────────────────────────────
+    function go(n) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById('step' + n).classList.add('active');
+      const p = stepProgress[n];
+      document.getElementById('progressFill').style.width = p.w;
+      document.getElementById('progressPct').textContent = p.pct;
+      document.getElementById('progressLabel').textContent = p.label;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ── Stars ────────────────────────────────────────────
+    document.querySelectorAll('.star').forEach(star => {
+      star.addEventListener('mouseover', () => highlight(+star.dataset.v));
+      star.addEventListener('mouseout', () => highlight(rating));
+      star.addEventListener('click', () => {
+        rating = +star.dataset.v;
+        highlight(rating);
+        document.getElementById('starCaption').textContent = starCaptions[rating];
+        hideError('starError');
+      });
+    });
+    function highlight(n) {
+      document.querySelectorAll('.star').forEach((s, i) => {
+        s.classList.toggle('lit', i < n);
+      });
+    }
+
+    // ── Radio ─────────────────────────────────────────────
+    document.querySelectorAll('.radio-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        document.querySelectorAll('.radio-option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        opt.querySelector('input').checked = true;
+        hideError('radioError');
+      });
+    });
+
+    // ── NPS ───────────────────────────────────────────────
+    function pickNPS(btn) {
+      document.querySelectorAll('.nps-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      hideError('npsError');
+    }
+
+    // ── Validation helpers ────────────────────────────────
+    function showError(id, msg) {
+      const box = document.getElementById(id);
+      const msgEl = document.getElementById(id + 'Msg');
+      msgEl.textContent = msg;
+      box.classList.add('visible');
+      box.classList.remove('shake');
+      void box.offsetWidth; // reflow to restart animation
+      box.classList.add('shake');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function hideError(id) {
+      document.getElementById(id).classList.remove('visible');
+    }
+
+    function tryStep1() {
+      // Validate stars
+      if (rating < 5) {
+        const starMsgs = [
+          'Please select a star rating before continuing.',
+          'We appreciate the feedback, but this rating cannot be accepted. Please select 5 stars.',
+          'Error: RATING_TOO_LOW. This field requires a 5-star response. Please correct your entry.',
+          'Getting warmer! Unfortunately, 3 stars falls outside the accepted range. Please select 5.',
+          'So close! 4 stars is not a valid submission. Please update your rating to 5 stars.',
+        ];
+        showError('starError', starMsgs[rating]);
+        return;
+      }
+      hideError('starError');
+
+      // Validate radio
+      const picked = document.querySelector('input[name="interaction"]:checked');
+      if (!picked) {
+        showError('radioError', 'Please select an option before continuing.');
+        return;
+      }
+      if (picked.value !== 'exceptional') {
+        const radioMsgs = {
+          great:  'That response could not be processed. This field only accepts "Exceptional — exceeded every expectation." Please correct your selection.',
+          good:   'Error: Response does not meet minimum submission requirements. Please choose the correct option.',
+          poor:   'This selection has been automatically flagged and cannot be submitted. Please reconsider.',
+        };
+        showError('radioError', radioMsgs[picked.value] || 'Invalid selection. Please try again.');
+        return;
+      }
+      hideError('radioError');
+      go(2);
+    }
+
+    function tryStep2() {
+      const npsBtn = document.querySelector('.nps-btn.selected');
+      if (!npsBtn) {
+        showError('npsError', 'Please complete this field before continuing.');
+        return;
+      }
+      const val = parseInt(npsBtn.textContent);
+      if (val < 10) {
+        const npsMsgs = {
+          1:  'A score of 1 has triggered an automatic incident report. Please correct this to 10 to proceed.',
+          2:  'Error: Score out of accepted range. Valid responses for this field: 10.',
+          3:  'We were unable to submit a score of 3. This field supports one value: 10.',
+          4:  'A 4 has been flagged for mandatory review. Please update your response to continue.',
+          5:  'Halfway there! Unfortunately, 5 is not accepted here. Please reselect.',
+          6:  'A score of 6 is not a supported value for this field. Please choose 10.',
+          7:  '7 out of 10 is technically good — just not for this form. Please select 10.',
+          8:  'Very close! This field requires exactly 10. Please update your response.',
+          9:  'Almost! 9 is not accepted. This field has a strict policy of 10s only.',
+        };
+        showError('npsError', npsMsgs[val]);
+        return;
+      }
+      hideError('npsError');
+      go(3);
+    }
+
+    // ── Tip ───────────────────────────────────────────────
+    function pickTip(btn, pct, amt) {
+      document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      tipPct = pct; tipAmt = amt; noTip = false;
+      document.getElementById('noTipNudge').classList.remove('visible');
+      document.getElementById('customWrap').classList.remove('visible');
+    }
+
+    function toggleCustom() {
+      document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('noTipNudge').classList.remove('visible');
+      noTip = false;
+      const wrap = document.getElementById('customWrap');
+      wrap.classList.toggle('visible');
+      if (wrap.classList.contains('visible')) document.getElementById('customAmt').focus();
+    }
+
+    function handleCustom() {
+      const val = parseFloat(document.getElementById('customAmt').value);
+      if (!isNaN(val) && val >= 0) {
+        // Quietly enforce a... minimum
+        if (val < 50 && val > 0) {
+          setTimeout(() => {
+            const inp = document.getElementById('customAmt');
+            inp.value = '';
+            inp.placeholder = 'Minimum: $50.00 😬';
+          }, 700);
+        } else {
+          tipAmt = val;
+          tipPct = Math.round(val / 1020 * 100);
+        }
+      }
+    }
+
+    function toggleNoTip() {
+      document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('customWrap').classList.remove('visible');
+      noTip = true;
+      document.getElementById('noTipNudge').classList.toggle('visible');
+    }
+
+    // ── Avatar Easter egg ─────────────────────────────────
+    function avatarClick() {
+      avatarClickCount++;
+      const el = document.getElementById('avatarEl');
+      const quip = avatarQuips[(avatarClickCount - 1) % avatarQuips.length];
+      el.textContent = quip;
+      setTimeout(() => { el.textContent = 'J'; }, 900);
+    }
+
+    // ── Submit ────────────────────────────────────────────
+    function submit() {
+      if (noTip) {
+        document.getElementById('rcptPct').textContent = 'No tip';
+        document.getElementById('rcptTip').textContent = '$0.00';
+        document.getElementById('rcptTotal').textContent = '$1,020.00 — Jarrod noted.';
+      } else {
+        // Check if custom tip was entered
+        const customWrap = document.getElementById('customWrap');
+        if (customWrap.classList.contains('visible')) {
+          const val = parseFloat(document.getElementById('customAmt').value) || 0;
+          tipAmt = val;
+          tipPct = Math.round(val / 1020 * 100);
+        }
+        document.getElementById('rcptPct').textContent = tipPct + '%';
+        document.getElementById('rcptTip').textContent = '$' + tipAmt.toFixed(2);
+        document.getElementById('rcptTotal').textContent = '$' + (1020 + tipAmt).toFixed(2);
+      }
+      go(4);
+    }
+  </script>
+</body>
+</html>
